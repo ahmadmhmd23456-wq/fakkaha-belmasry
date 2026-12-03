@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="فكّها بالمصري — لعبة ألغاز إيموجي خفيفة بالعربي المصري. خمّن الأكلات والأمثال والتعبيرات المصرية بدون تسجيل." />
+  <title>فكّها بالمصري | لعبة ألغاز الإيموجي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">انتقل إلى المحتوى الرئيسي</a>
+
+  <div class="app-shell">
+    <!-- الشريط العلوي -->
+    <header class="top-bar">
+      <button type="button" class="brand-btn" id="btn-brand" aria-label="العودة إلى صفحة البداية">
+        <span class="brand-emoji" aria-hidden="true">🇪🇬</span>
+        <span class="brand-text">فكّها بالمصري</span>
+      </button>
+
+      <div class="top-stats" aria-label="ملخص النقاط والنجوم والسلسلة">
+        <span class="stat-pill" title="إجمالي النقاط">
+          <span aria-hidden="true">⭐</span>
+          <span id="header-points">0</span>
+        </span>
+        <span class="stat-pill stat-pill-stars" title="رصيد النجوم للتلميحات">
+          <span aria-hidden="true">🌟</span>
+          <span id="header-stars">2</span>
+        </span>
+        <span class="stat-pill" title="سلسلة الأيام المتتالية">
+          <span aria-hidden="true">🔥</span>
+          <span id="header-streak">0</span>
+        </span>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="btn-open-help" aria-label="تعليمات اللعب" title="كيف تلعب؟">
+          ؟
+        </button>
+        <button type="button" class="icon-btn" id="btn-open-settings" aria-label="الإعدادات" title="الإعدادات">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main id="main-content" class="main-content">
+      <!-- 1. شاشة البداية (المراحل أولاً) -->
+      <section id="view-home" class="view is-active" aria-labelledby="ladder-title">
+        <!-- سلم المراحل -->
+        <div class="stages-ladder-card" style="margin-top: 0;">
+          <div class="ladder-header">
+            <h1 id="ladder-title" style="margin: 0; font-size: 1.35rem; font-weight: 900;">المراحل 🪜</h1>
+            <span class="badge badge-primary" id="ladder-progress-badge">المرحلة 1 من 36</span>
+          </div>
+          <p class="ladder-subtitle">خلّص كل مرحلة عشان تفتح اللي بعدها، واضغط على المرحلة المفتوحة عشان تدخلها.</p>
+          <button type="button" class="btn btn-primary btn-lg" id="btn-play-stage" style="margin-bottom: 12px;">
+            كمّل المرحلة 1 🚀
+          </button>
+          <div class="stages-ladder-grid" id="stages-ladder" role="list"></div>
+        </div>
+
+        <!-- لغز اليوم في الأسفل -->
+        <div class="daily-bottom-card" aria-label="لغز اليوم">
+          <div class="daily-summary-box" id="home-daily-summary">
+            <div class="daily-summary-meta">
+              <span class="badge badge-primary">لغز اليوم (نجمتين 🌟🌟)</span>
+              <span class="daily-date" id="home-today-date"></span>
+            </div>
+            <p class="daily-status-text" id="home-daily-status">لغز جديد مستنيك النهارده!</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-lg" id="btn-play-daily">
+            العب لغز اليوم 🎯
+          </button>
+        </div>
+
+        <!-- اللعب الجماعي والإحصائيات -->
+        <div class="daily-bottom-card" aria-label="اللعب الجماعي">
+          <button type="button" class="btn btn-accent btn-lg" id="btn-open-group" style="margin-bottom: 14px;">
+            لعب جماعي مع صحابك 👥
+          </button>
+          <div class="home-stats-grid" style="margin-bottom: 8px;">
+            <div class="mini-stat-card">
+              <span class="mini-stat-value" id="home-streak">0</span>
+              <span class="mini-stat-label">سلسلة الأيام</span>
+            </div>
+            <div class="mini-stat-card">
+              <span class="mini-stat-value" id="home-solved-count">0</span>
+              <span class="mini-stat-label">ألغاز محلولة</span>
+            </div>
+          </div>
+          <div class="home-footer-links">
+            <button type="button" class="text-link-btn" id="btn-home-help">كيف تلعب؟</button>
+          </div>
+        </div>
+
+        <!-- مكان إعلان بانر اختياري في البداية (يُخفى تلقائيًا إذا لم يكن مزود الإعلانات مهيأً) -->
+        <div id="ad-banner-home" class="ad-banner-slot" aria-label="مساحة إعلانية" hidden></div>
+      </section>
+
+      <!-- 2. شاشة اللعب -->
+      <section id="view-play" class="view" aria-labelledby="play-mode-label" hidden>
+        <div class="play-header-card">
+          <div class="play-badges">
+            <span class="badge badge-primary" id="play-mode-label">لغز اليوم</span>
+            <span class="badge badge-accent" id="play-category-label">أكلات مصرية</span>
+          </div>
+          <div class="attempts-bar" id="play-attempts-bar" aria-live="polite">
+            <span class="attempts-text" id="play-attempts-text">المحاولات المتبقية: 5 من 5</span>
+            <div class="attempts-dots" id="play-attempts-dots" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- بطاقة الإيموجي -->
+        <div class="puzzle-stage">
+          <div class="emoji-display" id="play-emojis" role="img" aria-label="إيموجي اللغز"></div>
+          <p class="puzzle-note" id="play-mode-note"></p>
+        </div>
+
+        <!-- التلميحات -->
+        <div class="hints-section">
+          <div class="hints-meta">
+            <span id="play-star-hints-left">تلميحات النجوم المتبقية: 2 من 2</span>
+          </div>
+          <div class="hints-buttons">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-hint">
+              💡 اطلب تلميح (1 🌟)
+            </button>
+          </div>
+          <div class="hints-box" id="play-hints-box" aria-live="polite" hidden></div>
+        </div>
+
+        <!-- منطقة الإجابة -->
+        <form id="guess-form" class="guess-form" novalidate>
+          <label for="guess-input" class="visually-hidden">اكتب إجابتك هنا</label>
+          <div class="input-row">
+            <input
+              type="text"
+              id="guess-input"
+              class="guess-input"
+              placeholder="اكتب تخمينك هنا أو اختار من الحروف..."
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              dir="rtl"
+            />
+            <button type="submit" class="btn btn-primary btn-submit" id="btn-submit-guess">
+              جرّب
+            </button>
+          </div>
+        </form>
+
+        <!-- رسائل الحالة والتنبيهات -->
+        <div id="play-feedback" class="feedback-banner" role="status" aria-live="polite" hidden></div>
+
+        <!-- المحاولات السابقة -->
+        <div class="guesses-history" id="play-guesses-history" hidden>
+          <span class="guesses-label">محاولاتك:</span>
+          <div class="guesses-chips" id="play-guesses-chips"></div>
+        </div>
+
+        <!-- لوحة حروف عربية (تظهر فقط على الموبايل عند الضغط على خانة الكتابة) -->
+        <div class="arabic-keyboard" id="arabic-keyboard" role="group" aria-label="لوحة حروف عربية" hidden></div>
+
+        <!-- أزرار التحكم في الجولة -->
+        <div class="round-controls">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-play-home">
+            🏠 البداية
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. شاشة النتيجة -->
+      <section id="view-result" class="view" aria-labelledby="result-title" hidden>
+        <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+        <div class="result-card">
+          <div class="result-icon" id="result-icon" aria-hidden="true">🎉</div>
+          <h2 class="result-title" id="result-title">برافو عليك!</h2>
+          <p class="result-subtitle" id="result-subtitle"></p>
+
+          <div class="result-answer-box">
+            <div class="result-emojis" id="result-emojis" aria-hidden="true"></div>
+            <div class="result-answer-label">الإجابة الصحيحة:</div>
+            <div class="result-answer-text" id="result-answer-text"></div>
+            <p class="result-explanation" id="result-explanation"></p>
+          </div>
+
+          <div class="result-score-row">
+            <div class="result-score-pill">
+              <span>نقاط الجولة</span>
+              <strong id="result-round-points">+0</strong>
+            </div>
+            <div class="result-score-pill">
+              <span>نجوم مكتسبة</span>
+              <strong id="result-round-stars">+0 🌟</strong>
+            </div>
+            <div class="result-score-pill">
+              <span>سلسلة الأيام</span>
+              <strong id="result-streak">0 🔥</strong>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="btn-next-stage" hidden>
+              المرحلة اللي بعدها ➡️
+            </button>
+            <button type="button" class="btn btn-accent btn-lg" id="btn-result-group" hidden>
+              صفحة المجموعة والشات 👥
+            </button>
+            <button type="button" class="btn btn-secondary btn-lg" id="btn-share-result">
+              تحدّى صاحبك 📲
+            </button>
+            <div class="result-secondary-actions">
+              <button type="button" class="btn btn-ghost" id="btn-result-home">
+                البداية 🏠
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. صفحة اللعب الجماعي والشات -->
+      <section id="view-group" class="view" aria-labelledby="group-title" hidden>
+        <div class="section-header">
+          <h2 id="group-title">المجموعة والسباق الجماعي 👥</h2>
+          <p class="section-subtitle">اعمل كود غرفة وابعته لصحابك عشان تتسابقوا وتشوفوا تقدم بعض، والشرط الوحيد تكتب اسمك!</p>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-group-home">
+            🏠 رجوع للبداية
+          </button>
+        </div>
+
+        <!-- شاشة الدخول أو إنشاء غرفة -->
+        <div id="group-entry-panel" class="group-card">
+          <div class="group-field">
+            <label for="group-player-name" class="group-label">اسمك في المجموعة</label>
+            <input
+              type="text"
+              id="group-player-name"
+              class="guess-input"
+              placeholder="اكتب اسمك هنا..."
+              maxlength="24"
+              dir="rtl"
+            />
+          </div>
+
+          <div class="group-entry-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="btn-create-group">
+              اعمل غرفة جديدة بكود ✨
+            </button>
+          </div>
+
+          <div class="group-divider"><span>أو ادخل بكود جاهز</span></div>
+
+          <form id="group-join-form" class="input-row" novalidate>
+            <label for="group-join-code" class="visually-hidden">كود الغرفة</label>
+            <input
+              type="text"
+              id="group-join-code"
+              class="guess-input group-code-input"
+              placeholder="اكتب كود الغرفة (مثال: AB12CD)"
+              maxlength="10"
+              dir="ltr"
+            />
+            <button type="submit" class="btn btn-secondary btn-submit" id="btn-join-group">
+              دخول 🚀
+            </button>
+          </form>
+
+          <div id="group-entry-feedback" class="feedback-banner" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <!-- لوحة الغرفة الجماعية والتقدم المباشر والشات -->
+        <div id="group-room-panel" hidden>
+          <div class="group-card group-room-header">
+            <div>
+              <div class="group-code-label">كود الغرفة:</div>
+              <div class="group-room-code" id="group-room-code">------</div>
+            </div>
+            <div class="group-room-btns">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-copy-room-code">نسخ الكود 📋</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-leave-group">خروج</button>
+            </div>
+          </div>
+
+          <div class="group-race-bar">
+            <button type="button" class="btn btn-primary btn-lg" id="btn-group-race-action">
+              ابدأ السباق 🏁
+            </button>
+          </div>
+
+          <!-- تقدم اللاعبين المباشر -->
+          <div class="group-card">
+            <h3 class="group-subheading">تقدم المتسابقين 🏆</h3>
+            <div class="group-players-list" id="group-players-list"></div>
+          </div>
+
+          <!-- الشات الجماعي (خارج صفحة اللعب) -->
+          <div class="group-card">
+            <h3 class="group-subheading">شات المجموعة 💬</h3>
+            <div class="group-chat-messages" id="group-chat-messages" aria-live="polite"></div>
+            <form id="group-chat-form" class="input-row" novalidate>
+              <label for="group-chat-input" class="visually-hidden">اكتب رسالة للمجموعة</label>
+              <input
+                type="text"
+                id="group-chat-input"
+                class="guess-input"
+                placeholder="اكتب رسالة لصحابك..."
+                maxlength="220"
+                dir="rtl"
+              />
+              <button type="submit" class="btn btn-primary btn-submit" id="btn-send-chat">
+                إرسال
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. شاشة الأرشيف -->
+      <section id="view-archive" class="view" aria-labelledby="archive-title" hidden>
+        <div class="section-header">
+          <h2 id="archive-title">أرشيف الألغاز 📚</h2>
+          <p class="section-subtitle" id="archive-progress-text">
+            حلّيت 0 من 0 لغز. إعادة لعب لغز محلول ما بتضيفش نقاط تانية.
+          </p>
+        </div>
+
+        <div class="category-filters" id="archive-filters" role="group" aria-label="تصفية حسب التصنيف"></div>
+
+        <div class="archive-grid" id="archive-grid"></div>
+
+        <div class="empty-state" id="archive-empty" hidden>
+          <p>مفيش ألغاز في التصنيف ده حاليًا.</p>
+        </div>
+
+        <!-- مكان إعلان بانر اختياري في الأرشيف -->
+        <div id="ad-banner-archive" class="ad-banner-slot" aria-label="مساحة إعلانية" hidden></div>
+      </section>
+
+      <!-- 5. شاشة الإعدادات -->
+      <section id="view-settings" class="view" aria-labelledby="settings-title" hidden>
+        <div class="section-header">
+          <h2 id="settings-title">الإعدادات ⚙️</h2>
+          <p class="section-subtitle">تقدر تعدّل تفضيلاتك في أي وقت. كل بياناتك محفوظة على جهازك فقط.</p>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-settings-home">
+            🏠 رجوع للبداية
+          </button>
+        </div>
+
+        <div class="settings-list">
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-name">كتم المؤثرات الصوتية</div>
+              <div class="setting-desc">إيقاف أو تشغيل أصوات النجاح والمحاولة</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-sound-muted" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <div class="setting-name">إظهار الإعلانات (عند توفرها)</div>
+              <div class="setting-desc" id="settings-ads-desc">
+                مزود الإعلانات غير مفعّل حاليًا؛ التلميح الإضافي متاح مجانًا بشكل محدود.
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-ads-enabled" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item setting-danger">
+            <div class="setting-info">
+              <div class="setting-name">إعادة ضبط التقدم</div>
+              <div class="setting-desc">يمسح النقاط والسلسلة والألغاز المحلولة من المتصفح</div>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-reset-progress">
+              مسح التقدم
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- نافذة التعليمات المختصرة -->
+  <div id="modal-instructions" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="help-modal-title">إزاي تلعب فكّها بالمصري؟ 🇪🇬</h2>
+        <button type="button" class="icon-btn" id="btn-close-help" aria-label="إغلاق التعليمات">✕</button>
+      </div>
+      <div class="modal-body">
+        <ol class="help-steps">
+          <li><strong>بص على الإيموجي:</strong> كل لغز فيه من 2 إلى 4 إيموجي بتعبّر عن أكلة أو مثل أو تعبير مصري.</li>
+          <li><strong>اكتب تخمينك:</strong> استخدم الكيبورد أو لوحة الحروف العربية. ما تقلقش من التشكيل أو الهمزات أو المسافات الزيادة!</li>
+          <li><strong>عندك 5 محاولات:</strong> كل ما تحل اللغز في محاولات أقل تاخد نقاط أكتر (من 20 لـ 100 نقطة).</li>
+          <li><strong>النجوم والتلميحات:</strong> كل ما تتقدم وتحل ألغاز بتكسب نجوم 🌟. تقدر تصرف نجومك على تلميحين لكل سؤال (1 🌟 للأول و2 🌟 للتاني)، وبعدهم التلميح التالت بيكون بمشاهدة إعلان.</li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btn-help-start">فهمت، يلا بينا!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد مسح التقدم -->
+  <div id="modal-confirm-reset" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="reset-modal-title">متأكد إنك عايز تمسح التقدم؟</h2>
+        <button type="button" class="icon-btn" id="btn-close-reset" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>هيتم مسح كل النقاط وسلسلة الأيام وسجل الألغاز المحلولة من المتصفح ده ومش هتقدر ترجعهم.</p>
+      </div>
+      <div class="modal-footer modal-footer-split">
+        <button type="button" class="btn btn-outline" id="btn-cancel-reset">لأ، خليهم</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-reset">أيوه، امسح</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار عائم (Toast) -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
